@@ -36,7 +36,7 @@ function applyCustomSeed() {
 }
 
 async function chooseOpenocd() {
-  const files = await pickOpenFiles([{ name: 'OpenOCD', extensions: ['exe', ''] }])
+  const files = await pickOpenFiles()
   if (files[0]) await settings.setOpenocdPath(files[0])
 }
 

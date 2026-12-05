@@ -540,7 +540,12 @@ impl OpenOcdBackend {
             _ => 4,
         };
         let count = (length / step).max(1);
-        let cmd = format!("md{} 0x{address:08X} {count}", width);
+        let op = match width {
+            8 => "mdb",
+            16 => "mdh",
+            _ => "mdw",
+        };
+        let cmd = format!("{op} 0x{address:08X} {count}");
         let r = self.exec(&cmd).await?;
         if !r.ok {
             return Err(r.error.unwrap_or_else(|| "读内存失败".into()));
@@ -554,7 +559,12 @@ impl OpenOcdBackend {
     }
 
     pub async fn write_memory(&self, address: u64, value: u64, width: u8) -> Result<(), String> {
-        let cmd = format!("mw{width} 0x{address:08X} 0x{value:X}");
+        let op = match width {
+            8 => "mwb",
+            16 => "mwh",
+            _ => "mww",
+        };
+        let cmd = format!("{op} 0x{address:08X} 0x{value:X}");
         let r = self.exec(&cmd).await?;
         if r.ok {
             Ok(())
