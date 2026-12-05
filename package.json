@@ -1,0 +1,28 @@
+{
+  "name": "openocd-studio",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "轻量、全能、高颜值的 OpenOCD 烧录 / 探测 / 解锁 / 擦除 / 回读桌面工具",
+  "scripts": {
+    "dev": "vite",
+    "build": "vue-tsc --noEmit && vite build",
+    "typecheck": "vue-tsc --noEmit",
+    "preview": "vite preview",
+    "tauri": "tauri"
+  },
+  "dependencies": {
+    "@material/material-color-utilities": "^0.4.0",
+    "@tauri-apps/api": "^2.13.0",
+    "@tauri-apps/plugin-dialog": "^2.9.0",
+    "pinia": "^4.1.0",
+    "vue": "^3.5.47"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.13.0",
+    "@vitejs/plugin-vue": "^6.1.1",
+    "typescript": "~5.9.0",
+    "vite": "^8.4.1",
+    "vue-tsc": "^3.3.14"
+  }
+}
