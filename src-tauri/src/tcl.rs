@@ -167,14 +167,32 @@ pub fn tcl_quote(s: &str) -> String {
     out
 }
 
-/// OpenOCD 在 Windows 上更认正斜杠
+/// OpenOCD 在 Windows 上更认正斜杠。
+/// 另外必须剥掉 Windows verbatim 前缀：Rust 的 canonicalize 会返回
+/// `\\?\C:\...`，换成斜杠后就成 `//?/C:/...`，OpenOCD 的 Tcl
+/// `source` 打不开这种路径。
 pub fn normalize_path(p: &str) -> String {
-    p.replace('\\', "/")
+    let mut s = p.replace('\\', "/");
+    if let Some(rest) = s.strip_prefix("//?/UNC/") {
+        s = format!("//{rest}");
+    } else if let Some(rest) = s.strip_prefix("//?/") {
+        s = rest.to_string();
+    }
+    s
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn strips_windows_verbatim_prefix() {
+        assert_eq!(
+            normalize_path(r"\\?\C:\Program Files\OpenOCD"),
+            "C:/Program Files/OpenOCD"
+        );
+        assert_eq!(normalize_path(r"\\?\UNC\nas\share\x"), "//nas/share/x");
+    }
 
     #[test]
     fn quote_spaces_and_brackets() {

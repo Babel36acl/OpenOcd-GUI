@@ -75,10 +75,21 @@ fn scripts_candidates(openocd: &Path) -> Vec<PathBuf> {
     out
 }
 
+fn strip_verbatim(p: PathBuf) -> PathBuf {
+    let s = p.to_string_lossy();
+    if let Some(rest) = s.strip_prefix(r"\\?\UNC\") {
+        PathBuf::from(format!(r"\\{rest}"))
+    } else if let Some(rest) = s.strip_prefix(r"\\?\") {
+        PathBuf::from(rest)
+    } else {
+        p
+    }
+}
+
 pub fn find_scripts_root(openocd: &Path) -> Option<PathBuf> {
     scripts_candidates(openocd)
         .into_iter()
-        .map(|p| p.canonicalize().unwrap_or(p))
+        .map(|p| strip_verbatim(p.canonicalize().unwrap_or(p)))
         .find(|p| p.join("interface").is_dir() && p.join("target").is_dir())
 }
 
@@ -129,5 +140,18 @@ pub async fn detect(hint: Option<&str>) -> EnvInfo {
         openocd_version: version,
         scripts_root: scripts.map(|s| s.to_string_lossy().to_string()),
         config_source: if manual { "manual" } else { "auto" }.into(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn strips_verbatim_prefix() {
+        let p = strip_verbatim(PathBuf::from(r"\\?\C:\Program Files\OpenOCD"));
+        assert_eq!(p.to_string_lossy(), r"C:\Program Files\OpenOCD");
+        let u = strip_verbatim(PathBuf::from(r"\\?\UNC\nas\share"));
+        assert_eq!(u.to_string_lossy(), r"\\nas\share");
     }
 }

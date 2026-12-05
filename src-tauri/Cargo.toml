@@ -1,6 +1,6 @@
 [package]
 name = "openocd-studio"
-version = "0.1.0"
+version = "0.1.1"
 description = "轻量、全能的 OpenOCD 桌面工具"
 authors = ["babel36acl"]
 edition = "2021"
