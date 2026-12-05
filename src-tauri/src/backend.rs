@@ -119,7 +119,19 @@ impl OpenOcdBackend {
         self.disconnect().await;
         let _ = self.state(serde_json::json!({ "state": "connecting" }));
 
-        let openocd = cfg
+        // 盲测：没有 target 脚本时，用随应用分发的通用 Cortex-M 配置。
+        // 不依赖 OpenOCD 发行版是否带 cortex_m.cfg（上游其实没有这个文件）。
+        let mut effective = cfg.clone();
+        if effective
+            .target_script
+            .as_deref()
+            .map(|s| s.trim().is_empty())
+            .unwrap_or(true)
+        {
+            effective.target_script = Some(generic_target_path()?);
+        }
+
+        let openocd = effective
             .openocd_path
             .clone()
             .map(std::path::PathBuf::from)
@@ -128,7 +140,7 @@ impl OpenOcdBackend {
             .ok_or_else(|| "没有找到 openocd 可执行文件，请先在设置里指定".to_string())?;
 
         self.log("info", format!("启动 {}", openocd.display()));
-        let mut started = process::spawn(cfg, &openocd.to_string_lossy()).await?;
+        let mut started = process::spawn(&effective, &openocd.to_string_lossy()).await?;
         if let Some(out) = started.child.stdout.take() {
             self.spawn_log_reader(out, "stdout");
         }
@@ -156,7 +168,7 @@ impl OpenOcdBackend {
         let session = Session {
             child: Some(started.child),
             tcl,
-            cfg: cfg.clone(),
+            cfg: effective,
             info: ChipInfo {
                 core: None,
                 idcode: None,
@@ -618,6 +630,18 @@ fn parse_uid(text: &str) -> String {
             .collect::<Vec<_>>()
             .join(" ")
     }
+}
+
+/// 把内置的通用 Cortex-M 配置写到用户配置目录，返回绝对路径。
+fn generic_target_path() -> Result<String, String> {
+    let dir = crate::state::config_dir().join("scripts");
+    std::fs::create_dir_all(&dir).map_err(|e| format!("创建脚本目录失败: {e}"))?;
+    let path = dir.join("generic-cortex-m.cfg");
+    if !path.is_file() {
+        std::fs::write(&path, include_str!("../resources/generic-cortex-m.cfg"))
+            .map_err(|e| format!("写入通用 target 配置失败: {e}"))?;
+    }
+    Ok(path.to_string_lossy().to_string())
 }
 
 fn find_rdp_line(text: &str) -> Option<String> {

@@ -1,7 +1,7 @@
 {
   "name": "openocd-studio",
   "private": true,
-  "version": "0.1.1",
+  "version": "0.1.2",
   "packageManager": "pnpm@12.16.1",
   "type": "module",
   "description": "轻量、全能、高颜值的 OpenOCD 烧录 / 探测 / 解锁 / 擦除 / 回读桌面工具",
