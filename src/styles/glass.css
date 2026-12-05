@@ -1,0 +1,199 @@
+/* ============================================================
+   glass.css · Apple Liquid Glass 局部光学层（L2）
+   仅用于：探针岛 / 悬浮操作坞 / 速率药丸 / 危险操作 Popover
+   单屏同时开启 backdrop-filter 的元素 ≤ 4
+   ============================================================ */
+
+/* 三层光学配方：滤镜 + 轻高光渐变 + 镜面边缘（外阴影 + 顶部亮棱 + 细边） */
+.glass {
+  position: relative;
+  isolation: isolate;
+  background:
+    linear-gradient(
+      135deg,
+      color-mix(in srgb, #ffffff 22%, transparent) 0%,
+      color-mix(in srgb, #ffffff 7%, transparent) 38%,
+      color-mix(in srgb, var(--glass-tint) 6%, transparent) 100%
+    ),
+    color-mix(in srgb, var(--md-sys-color-surface-container-highest) 58%, transparent);
+  -webkit-backdrop-filter: blur(22px) saturate(180%) brightness(1.05);
+  backdrop-filter: blur(22px) saturate(180%) brightness(1.05);
+  box-shadow:
+    0 14px 34px -12px rgba(0, 0, 0, 0.34),
+    0 2px 8px -2px rgba(0, 0, 0, 0.16),
+    inset 0 1px 1px rgba(255, 255, 255, 0.4),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+}
+
+[data-theme='dark'] .glass {
+  background:
+    linear-gradient(
+      135deg,
+      color-mix(in srgb, #ffffff 12%, transparent) 0%,
+      color-mix(in srgb, #ffffff 3%, transparent) 40%,
+      color-mix(in srgb, var(--glass-tint) 9%, transparent) 100%
+    ),
+    color-mix(in srgb, var(--md-sys-color-surface-container-high) 66%, transparent);
+  box-shadow:
+    0 18px 42px -14px rgba(0, 0, 0, 0.66),
+    0 2px 10px -2px rgba(0, 0, 0, 0.4),
+    inset 0 1px 1px rgba(255, 255, 255, 0.22),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.09);
+}
+
+/* 顶部额外的一道弧形镜面反光，只在胶囊上出现 */
+.glass--pill::before {
+  content: '';
+  position: absolute;
+  inset: 1px 1px auto 1px;
+  height: 46%;
+  border-radius: inherit;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.18),
+    rgba(255, 255, 255, 0.02) 70%,
+    transparent
+  );
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* 悬浮探针岛 */
+.probe-pill {
+  height: 40px;
+  padding: 0 6px 0 14px;
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--md-sys-color-on-surface);
+  pointer-events: auto;
+}
+
+/* 液态操作坞：外胶囊圆角 = 内部按钮圆角(9999) + padding(6) —— 视觉同心 */
+.action-dock {
+  border-radius: 9999px;
+  padding: 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.glass-divider {
+  width: 1px;
+  height: 26px;
+  background: color-mix(in srgb, var(--md-sys-color-on-surface) 14%, transparent);
+  margin: 0 2px;
+}
+
+/* 玻璃按钮（坞内主操作） */
+.gbtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 20px;
+  border-radius: 9999px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--md-sys-color-on-surface);
+  background: transparent;
+  transition: background-color 180ms var(--md-sys-motion-spring), transform 180ms var(--md-sys-motion-spring),
+    box-shadow 180ms var(--md-sys-motion-spring);
+}
+.gbtn:hover {
+  background: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent);
+}
+.gbtn:active {
+  transform: scale(0.96);
+}
+.gbtn:disabled {
+  opacity: 0.38;
+  pointer-events: none;
+}
+/* 染色玻璃主按钮：取莫奈主色，但保留玻璃的通透 */
+.gbtn--accent {
+  background: color-mix(in srgb, var(--md-sys-color-primary) 78%, transparent);
+  color: var(--md-sys-color-on-primary);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.35),
+    0 4px 14px -4px color-mix(in srgb, var(--md-sys-color-primary) 55%, transparent);
+}
+.gbtn--accent:hover {
+  background: color-mix(in srgb, var(--md-sys-color-primary) 90%, transparent);
+}
+.gbtn--danger {
+  background: color-mix(in srgb, var(--md-sys-color-error) 82%, transparent);
+  color: var(--md-sys-color-on-error);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.28),
+    0 4px 14px -4px color-mix(in srgb, var(--md-sys-color-error) 50%, transparent);
+}
+
+/* 玻璃 Popover / 二次确认 */
+.glass-pop {
+  border-radius: 24px;
+  padding: 20px;
+  max-width: 420px;
+  color: var(--md-sys-color-on-surface);
+}
+
+/* L0 底布柔光晕：给 L2 玻璃提供可折射的内容 */
+.ambient-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background: var(--md-sys-color-surface);
+}
+.ambient-canvas::before,
+.ambient-canvas::after {
+  content: '';
+  position: absolute;
+  width: 58vmax;
+  height: 58vmax;
+  border-radius: 50%;
+  filter: blur(90px);
+  opacity: 0.3;
+}
+.ambient-canvas::before {
+  top: -22vmax;
+  left: -14vmax;
+  background: radial-gradient(circle at 40% 40%, var(--glass-glow-b), transparent 62%);
+}
+.ambient-canvas::after {
+  bottom: -26vmax;
+  right: -16vmax;
+  background: radial-gradient(circle at 60% 60%, var(--glass-glow-a), transparent 60%);
+  opacity: 0.22;
+}
+[data-theme='dark'] .ambient-canvas::before { opacity: 0.34; }
+[data-theme='dark'] .ambient-canvas::after { opacity: 0.26; }
+
+/* 自定义壁纸层 */
+.wallpaper-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-size: cover;
+  background-position: center;
+}
+.wallpaper-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: var(--md-sys-color-surface);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
