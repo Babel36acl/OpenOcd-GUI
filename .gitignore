@@ -20,3 +20,6 @@ Thumbs.db
 # 临时
 app-icon.png
 *.tmp
+
+# Windows 构建产物
+dist-win*/
